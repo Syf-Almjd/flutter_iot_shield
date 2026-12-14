@@ -1,70 +1,119 @@
-# <h1 align="center">🛡️ Flutter IoT Shield 🛡️</h1>
+<h1 align="center">Flutter IoT Shield</h1>
 
 <p align="center">
-  <a href="https://pub.dev/packages/flutter_iot_shield"><img src="https://img.shields.io/pub/v/flutter_iot_shield?label=Pub&logo=dart" alt="Pub Package" /></a>
-  <a href="https://github.com/Syf-Almjd/flutter_iot_shield"><img src="https://img.shields.io/github/stars/Syf-Almjd/flutter_iot_shield.svg?style=flat&logo=github&colorB=deeppink&label=Stars" alt="Star on Github" /></a>
-  <a href="https://github.com/Syf-Almjd/flutter_iot_shield"><img src="https://img.shields.io/github/contributors/Syf-Almjd/flutter_iot_shield.svg?style=flat&logo=github&colorB=yellow&label=Contributors" alt="Contributors" /></a>
-  <a href="https://github.com/Syf-Almjd/flutter_iot_shield"><img src="https://img.shields.io/github/languages/code-size/Syf-Almjd/flutter_iot_shield?logo=github&color=blue&label=Size" alt="Code size" /></a>
-  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/github/license/Syf-Almjd/flutter_iot_shield?label=License&color=red&logo=Leanpub" alt="License: MIT" /></a>
-  <a href="https://pub.dev/packages/flutter_iot_shield"><img src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20macOS%20%7C%20Windows%20%7C%20Linux%20-blue.svg?logo=flutter" alt="Platform" /></a>
+  <b>A security layer for Flutter apps that talk to BLE devices: X25519 key exchange, AES-256-GCM packets, replay protection, X.509 attestation, firmware verification and anomaly monitoring.</b>
 </p>
 
-An enterprise-grade, lightweight security layer for Flutter applications communicating with BLE (Bluetooth Low Energy) smart devices. This package integrates multiple cybersecurity practices to secure sensitive local user data and communication channels.
+<p align="center">
+  <a href="https://pub.dev/packages/flutter_iot_shield"><img src="https://img.shields.io/pub/v/flutter_iot_shield?logo=dart&label=pub.dev" alt="pub version"></a>
+  <a href="https://pub.dev/packages/flutter_iot_shield/score"><img src="https://img.shields.io/pub/points/flutter_iot_shield?logo=dart&label=pub%20points" alt="pub points"></a>
+  <img src="https://img.shields.io/badge/Flutter-%3E%3D3.10-02569B?logo=flutter&logoColor=white" alt="Flutter >=3.10">
+  <img src="https://img.shields.io/badge/Dart-%3E%3D3.0-0175C2?logo=dart&logoColor=white" alt="Dart >=3.0">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Syf-Almjd/flutter_iot_shield" alt="License"></a>
+  <img src="https://img.shields.io/github/last-commit/Syf-Almjd/flutter_iot_shield" alt="Last commit">
+  <a href="https://github.com/Syf-Almjd/flutter_iot_shield/stargazers"><img src="https://img.shields.io/github/stars/Syf-Almjd/flutter_iot_shield?style=flat&logo=github" alt="Stars"></a>
+</p>
 
-## Features
+---
 
-#### 🔐 ECDH Key Exchange & Symmetric Encryption (AES-256-GCM)
-#### 📜 X.509 Device Identity Attestation
-#### 🛡️ Anti-Replay Sliding Window Protection
-#### ⚙️ Secure Firmware Verification & Rollback Prevention
-#### ⚡ Real-Time Anomaly & Scan Rate Monitoring
-#### 🔒 Cryptographically Secure Key Store
-#### 📊 Telemetry & Health Data Sanitization
+## What it does
 
-##
-# 📖 Getting Started
-
-To use this package, add `flutter_iot_shield` as a dependency in your `pubspec.yaml` file:
-
-```yaml
-dependencies:
-  flutter_iot_shield: ^1.2.1
-```
-
-Then import the necessary features in your Dart code:
+`flutter_iot_shield` ([pub.dev](https://pub.dev/packages/flutter_iot_shield)) gives a Flutter app that pairs with BLE smart devices (for example wearables) a ready-made set of security primitives, exposed through a single `IoTShield` singleton. It handles the app side of the problem: deciding whether a device can be trusted, establishing an encrypted session, protecting packets against replay, validating telemetry and firmware, and surfacing security events to your UI.
 
 ```dart
 import 'package:flutter_iot_shield/flutter_iot_shield.dart';
 ```
 
-##
-# 📐 Architecture Overview
+## Features
+
+| Capability | Where | Notes |
+| --- | --- | --- |
+| Key exchange and session keys | `SessionKeyManager`, `CryptoProvider` | X25519 ECDH, optional periodic key rotation (`sessionKeyRotation`) |
+| Packet encryption | `SecurePacketEncryptor`, `IoTShield.encrypt` / `decrypt` | AES-256-GCM with 12-byte nonces, sequence numbers and MAC |
+| Replay protection | `ReplayProtection` | Sliding-window sequence tracking, throws `ReplayAttackException` |
+| Device identity | `DeviceAttestationManager`, `X509Certificate` | X.509 certificate parsing and challenge-response check |
+| Device trust | `DeviceFingerprint`, `TrustManager`, `TrustLevel` | `trusted`, `firmwareChanged`, `suspicious` assessment before pairing |
+| Secure pairing | `SecurePairingManager` | Pair-code validation and session establishment |
+| Firmware verification | `FirmwareVerifier` | Package manifest check, anti-downgrade (anti-rollback) and Ed25519 signature verification |
+| Telemetry validation | `HealthDataValidator`, `ChannelSanitizer` | Configurable ranges for heart rate, SpO2, HRV, stress and temperature; platform-channel input sanitization |
+| Secure storage | `SecureDeviceStorage`, `SecureKeyStore` | Device identities stored via `flutter_secure_storage`, double-encrypted with `dart_secure` |
+| Monitoring | `AnomalyDetector`, `SecurityEventBus` | Reconnection storms, device switching and scan-rate alerts on a `securityEvents` stream |
+
+## Installation
+
+```yaml
+dependencies:
+  flutter_iot_shield: ^1.2.2
+```
+
+```bash
+flutter pub get
+```
+
+Requires Dart `>=3.0.0 <4.0.0` and Flutter `>=3.10.0`.
+
+## Architecture
 
 ```mermaid
 flowchart TD
-    App[Consuming Flutter Application] <--> |Reads Events & Invokes| Shield[IoTShield SDK Barrel]
-    
-    subgraph Security Layer
-        Shield <--> Session[Secure Session Manager]
-        Shield <--> Anomaly[Anomaly Detector & Scan Monitor]
-        Shield <--> Storage[Secure Device Storage]
-        Shield <--> Validation[Health & Platform Channel Sanitizer]
-        
-        Session <--> Crypt[Crypto Provider: ECDH + AES-256-GCM]
-        Session <--> Replay[Replay Protection: Sliding Window]
-        
-        Shield <--> Attest[Device Attestation Manager: X.509]
-        Shield <--> Firmware[Firmware Verifier: Ed25519 + manifest]
+    App["Consuming Flutter app"] <-->|"calls and security events"| Shield["IoTShield singleton"]
+
+    subgraph Layer["Security layer (lib/src)"]
+        Shield <--> Session["Secure session and pairing"]
+        Shield <--> Anomaly["Anomaly detector and event bus"]
+        Shield <--> Storage["Secure device storage and key store"]
+        Shield <--> Validation["Health data validator and channel sanitizer"]
+        Shield <--> Attest["Device attestation (X.509) and trust manager"]
+        Shield <--> Firmware["Firmware verifier (Ed25519, anti-rollback)"]
+        Session <--> Crypto["Crypto provider: X25519 + AES-256-GCM"]
+        Session <--> Replay["Replay protection: sliding window"]
     end
-    
-    App <--> |BLE Core Service| IoT[IoT / BLE Smart Device]
+
+    App <-->|"BLE transport (your code)"| Device["BLE smart device"]
 ```
 
-##
-# Features & Code Examples
-##
+Pairing and encrypted messaging:
 
-## 🔐 Initialization
+```mermaid
+sequenceDiagram
+    participant App as Flutter app
+    participant S as IoTShield
+    participant D as BLE device
+    App->>S: verifyDevice(deviceId, deviceInfo)
+    S-->>App: TrustLevel
+    App->>D: send challenge nonce
+    D-->>App: public key, certificate, signature
+    App->>S: pairDevice(...)
+    S->>S: verify X.509 and signature, derive session key (X25519)
+    S-->>App: SecureSession
+    App->>S: encrypt(payload, deviceId, command, sequence)
+    S-->>App: SecurePacket (AES-256-GCM)
+    D-->>App: SecurePacket
+    App->>S: decrypt(packet, deviceId)
+    S->>S: replay window check, authenticate and decrypt
+    S-->>App: plaintext or ReplayAttackException
+```
+
+### Project structure
+
+```text
+lib/
+├── flutter_iot_shield.dart      # public barrel
+└── src/
+    ├── core/                    # IoTShield, config, logger, events, secure channel
+    ├── crypto/                  # crypto provider, packet encryptor, session keys, secure random
+    ├── attestation/             # device attestation, X.509 verifier
+    ├── identity/                # device fingerprint, trust manager
+    ├── pairing/  session/  replay/
+    ├── firmware/  validation/  storage/  monitoring/
+    └── exceptions/
+example/                         # demo "security dashboard" app
+test/                            # unit tests
+```
+
+## Usage
+
+### Initialization
 
 Initialize the [IoTShield](lib/src/core/iot_shield.dart) singleton once in your application initialization sequence (e.g., inside `main.dart`):
 
@@ -79,7 +128,7 @@ void main() async {
   final config = IoTShieldConfig(
     appId: 'com.yourcompany.smartwatch',
     verboseLogging: true,
-    // Ed25519 public key used to verify firmware OTA updates
+    // Ed25519 public key (PEM) used to verify firmware OTA updates
     firmwarePublicKey: '-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----',
   );
 
@@ -89,9 +138,8 @@ void main() async {
 }
 ```
 
-##
 
-## 🔑 Device Trust Assessment
+### Device Trust Assessment
 
 Assess the risk level of an advertising BLE device before pairing:
 
@@ -113,9 +161,8 @@ if (trustLevel == TrustLevel.suspicious) {
 }
 ```
 
-##
 
-## 🧑✋ ECDH Secure Channel & X.509 Attestation
+### ECDH Secure Channel & X.509 Attestation
 
 Derive shared session keys and verify the cryptographic signature challenge using the device certificate:
 
@@ -139,9 +186,8 @@ try {
 }
 ```
 
-##
 
-## 🔒 Symmetric Encryption & Decryption (AES-256-GCM)
+### Symmetric Encryption & Decryption (AES-256-GCM)
 
 Encrypt command payloads using AES-256-GCM and protect them against replay attacks:
 
@@ -171,9 +217,8 @@ try {
 }
 ```
 
-##
 
-## ⚡ Real-Time Anomaly & Scan Rate Monitoring
+### Real-Time Anomaly & Scan Rate Monitoring
 
 The [AnomalyDetector](lib/src/monitoring/anomaly_detector.dart) monitors connection trends to emit alerts for reconnection storms, device switching, or high scanning activity:
 
@@ -196,15 +241,14 @@ To capture and act on security events globally, subscribe to the global stream:
 ```dart
 IoTShield.instance.securityEvents.listen((SecurityEvent event) {
   if (event.severity == SecuritySeverity.critical) {
-    print('🚨 CRITICAL SECURITY EVENT: ${event.message}');
+    print('CRITICAL SECURITY EVENT: ${event.message}');
     print('Metadata: ${event.metadata}');
   }
 });
 ```
 
-##
 
-## ⚙️ Secure Firmware Verification
+### Secure Firmware Verification
 
 Ensure OTA firmware updates are authentic by checking digital signatures and enforcing anti-rollback version checks:
 
@@ -223,42 +267,45 @@ final result = await IoTShield.instance.verifyFirmware(
 );
 
 if (result is FirmwareVerified) {
-  print('✓ Firmware image verification passed. Version: ${result.version}');
+  print('Firmware image verification passed. Version: ${result.version}');
 } else if (result is FirmwareRejected) {
-  print('❌ Firmware verification rejected: ${result.reason}');
+  print('Firmware verification rejected: ${result.reason}');
 }
 ```
 
-##
-## Release Notes
+## Tech stack
 
-### Version 1.0.0
-- Initial release of the Flutter IoT Shield library, supporting enterprise-grade end-to-end security layers for BLE communications.
-- Complete support for ECDH Curve25519 session keys, AES-256-GCM encryption, X509 certificate parsing, anti-rollback firmware checks, sliding-window anti-replay, and real-time event alerts.
+| Layer | Technology |
+| --- | --- |
+| Language / framework | Dart, Flutter |
+| Cryptography | `cryptography` (X25519, AES-GCM, Ed25519), `pointycastle`, `archive` |
+| Storage | `flutter_secure_storage`, `sqflite`, `path_provider` |
+| App-level crypto helpers | `dart_secure` (author's package) |
+| Testing | `flutter_test`, `mockito` |
 
-For more details and information about the package usage, refer to the [GitHub repository](https://github.com/Syf-Almjd/flutter_iot_shield).
+## Development
 
-If you encounter issues or have improvement suggestions, [open an issue](https://github.com/Syf-Almjd/flutter_iot_shield/issues) on GitHub.
+```bash
+git clone https://github.com/Syf-Almjd/flutter_iot_shield.git
+cd flutter_iot_shield
+flutter pub get
+flutter test        # 8 unit tests
+cd example && flutter run
+```
 
+## Status and limitations
 
+Published on pub.dev (v1.2.2, see [CHANGELOG.md](CHANGELOG.md)). This library covers the application side only: it does not implement BLE scanning or transport, and it has not been independently security-audited. Review the code against your own threat model before relying on it for safety-critical devices.
 
-## 🌻 License
+## Contributing
 
-This project is open-source software licensed under the [MIT License](LICENSE.md).
+Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
----
+## License
 
+MIT. See [LICENSE](LICENSE).
 
+## Author
 
-
-<h4 align="center">Support Open Source Development</h4>
-
-<div align="center">
-
-[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?style=for-the-badge&logo=github)](https://github.com/sponsors/Syf-Almjd)
-
-</div>
-<p align="center">
-  Created with 💙 by <a href="https://github.com/Syf-Almjd">SaifAlmajd</a>
-</p>
-
+**Saif Almajd** - full-stack, Flutter and AI engineer.
+[GitHub](https://github.com/Syf-Almjd) | [LinkedIn](https://www.linkedin.com/in/saif-almajd/)
