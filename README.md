@@ -1,20 +1,8 @@
-<h1 align="center">Flutter IoT Shield</h1>
+# Flutter IoT Shield
 
-<p align="center">
-  <b>A security layer for Flutter apps that talk to BLE devices: X25519 key exchange, AES-256-GCM packets, replay protection, X.509 attestation, firmware verification and anomaly monitoring.</b>
-</p>
+A security layer for Flutter apps that talk to BLE devices: X25519 key exchange, AES-256-GCM packets, replay protection, X.509 attestation, firmware verification and anomaly monitoring.
 
-<p align="center">
-  <a href="https://pub.dev/packages/flutter_iot_shield"><img src="https://img.shields.io/pub/v/flutter_iot_shield?logo=dart&label=pub.dev" alt="pub version"></a>
-  <a href="https://pub.dev/packages/flutter_iot_shield/score"><img src="https://img.shields.io/pub/points/flutter_iot_shield?logo=dart&label=pub%20points" alt="pub points"></a>
-  <img src="https://img.shields.io/badge/Flutter-%3E%3D3.10-02569B?logo=flutter&logoColor=white" alt="Flutter >=3.10">
-  <img src="https://img.shields.io/badge/Dart-%3E%3D3.0-0175C2?logo=dart&logoColor=white" alt="Dart >=3.0">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/Syf-Almjd/flutter_iot_shield" alt="License"></a>
-  <img src="https://img.shields.io/github/last-commit/Syf-Almjd/flutter_iot_shield" alt="Last commit">
-  <a href="https://github.com/Syf-Almjd/flutter_iot_shield/stargazers"><img src="https://img.shields.io/github/stars/Syf-Almjd/flutter_iot_shield?style=flat&logo=github" alt="Stars"></a>
-</p>
-
----
+[![](https://img.shields.io/pub/v/flutter_iot_shield?logo=dart&label=pub.dev)](https://pub.dev/packages/flutter_iot_shield)
 
 ## What it does
 
@@ -138,7 +126,6 @@ void main() async {
 }
 ```
 
-
 ### Device Trust Assessment
 
 Assess the risk level of an advertising BLE device before pairing:
@@ -160,7 +147,6 @@ if (trustLevel == TrustLevel.suspicious) {
   print('Security warning: Connected device has been flagged as suspicious.');
 }
 ```
-
 
 ### ECDH Secure Channel & X.509 Attestation
 
@@ -185,7 +171,6 @@ try {
   print('Device identity verification failed: $e');
 }
 ```
-
 
 ### Symmetric Encryption & Decryption (AES-256-GCM)
 
@@ -217,7 +202,6 @@ try {
 }
 ```
 
-
 ### Real-Time Anomaly & Scan Rate Monitoring
 
 The [AnomalyDetector](lib/src/monitoring/anomaly_detector.dart) monitors connection trends to emit alerts for reconnection storms, device switching, or high scanning activity:
@@ -246,7 +230,6 @@ IoTShield.instance.securityEvents.listen((SecurityEvent event) {
   }
 });
 ```
-
 
 ### Secure Firmware Verification
 
@@ -305,12 +288,11 @@ Contributions are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 MIT. See [LICENSE](LICENSE).
 
-## More projects
+## Other things I've built
 
-- [Ravel](https://github.com/Syf-Almjd/Ravel): zero-trust security gateway for LLM agents
-- [agentic-clean-coded](https://github.com/Syf-Almjd/agentic-clean-coded): template where people and AI agents ship together
-- [flutter_clean_coded](https://github.com/Syf-Almjd/flutter_clean_coded): feature-first Clean Architecture starter
-- [dart_secure](https://github.com/Syf-Almjd/dart_secure): Flutter security toolkit on pub.dev
+- [Ravel](https://github.com/Syf-Almjd/Ravel), checks LLM prompts and answers
+- [fde-agent-kit](https://github.com/Syf-Almjd/fde-agent-kit), evals and failure rehearsal for agents
+- [webhook-relay](https://github.com/Syf-Almjd/webhook-relay), SSRF-safe webhook delivery, Spring Boot
 
 ## Author
 
